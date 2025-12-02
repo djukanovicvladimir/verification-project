@@ -1,5 +1,8 @@
 #Example script from gitlab documentation
 # https://docs.gitlab.com/ci/quick_start/
+
+image: ruby:3.3
+
 build-job:
   stage: build
   script:
