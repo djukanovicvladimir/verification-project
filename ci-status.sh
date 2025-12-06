@@ -4,6 +4,7 @@
 GITLAB_URL="https://eisgit.eit.uni-kl.de"
 DEPLOY_TOKEN="glpat-q-z1OWRZumqDpDQROLfufG86MQp1OjM1CA.01.0y0dq091s"
 PROJECT_PATH="extern/vdscp/vdscp2526/vdscp07"
+OLD_LOG_PATH="old_logs/"
 
 POLL_INTERVAL=10  # seconds to wait before checking status again
 
@@ -53,6 +54,7 @@ fi
 # Optional: download logs for all jobs
 read -p "Download job logs for this pipeline? (y/n) " answer
 if [[ "$answer" =~ ^[Yy]$ ]]; then
+    mv job*.log "$OLD_LOG_PATH" 2>/dev/null
     JOBS_JSON=$(curl --silent --header "PRIVATE-TOKEN: $DEPLOY_TOKEN" \
         "$GITLAB_URL/api/v4/projects/$PROJECT_ID/pipelines/$PIPELINE_ID/jobs") || error_exit "Failed to fetch jobs"
 
@@ -70,4 +72,9 @@ if [[ "$answer" =~ ^[Yy]$ ]]; then
         echo "Saved log to job-${JOB_NAME}-${JOB_ID}.log"
     done
 fi
-
+# Optional: delete old logs for all jobs
+read -p "Clear previous logs? (y/n) " answer
+if [[ "$answer" =~ ^[Yy]$ ]]; then
+    rm -f old_logs/job*.log
+    echo "Previous logs cleared."
+fi

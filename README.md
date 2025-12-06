@@ -186,7 +186,10 @@ _Below is an example of how you can instruct your audience on installing and set
 ## Roadmap
 #### Part-1
 - [ ] Setup continuos integration pipeline. 
-- [/] Add tests 
+- [X] Test1: Testing base tree creation with logical 0 and 1 nodes.
+- [X] Test2: Testing read functions from an externally injected ROBDD
+- [X] Test3: Basic logic methods tests.
+- []  Test4: Creating a full ROBDD and testing its structure. 
 - [ ] Implement
 <!-- - [X] DONE -->
 <p align="right">(<a href="#top">back to top</a>)</p>

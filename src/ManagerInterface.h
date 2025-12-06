@@ -8,9 +8,27 @@
 #include <string>
 #include <set>
 
-namespace ClassProject {
+namespace robdd {//changed the name of the namespace as ClassProject is too annoying to write, change it back if you will and let me know 
 
     typedef size_t BDD_ID;
+    
+    struct BDD_node{//I added this struct to base the tests on expecting this. Lemme know if it needs changes. DRMT
+            //I believe it is missing operators but, as of now, I only need the basic structure and don't fully understand the operators part
+        BDD_ID id;
+        std::string label;
+        BDD_ID high;
+        BDD_ID low; 
+        BDD_ID top;
+        // Define operator< for std::set
+        bool operator<(const struct BDD_node &other) const {
+            return id < other.id; // Compare based on the `id` field
+        }
+
+        bool operator==(const struct BDD_node &other) const {
+            return id == other.id; // Compare based on the `id` field
+        }
+
+    };
 
     class ManagerInterface {
     public:

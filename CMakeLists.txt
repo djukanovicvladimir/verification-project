@@ -32,6 +32,8 @@ if (CMAKE_VERSION VERSION_LESS 2.8.11)
 endif()
 
 #Include dirs
+include_directories(${CMAKE_SOURCE_DIR}/gtest/googletest-src/googlemock/include) #I had to forcefully include gmock, it wasnt being detected
+
 include_directories(${CMAKE_SOURCE_DIR}/lib)
 link_directories(${CMAKE_SOURCE_DIR}/lib)
 
