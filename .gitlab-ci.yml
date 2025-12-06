@@ -28,5 +28,4 @@ test:
   needs: ["build"]
   before_script: *setup
   script:
-    - cd build
-    - ctest --output-on-failure -j"$(nproc)"
+    - ./build/src/test/VDSProject_test
