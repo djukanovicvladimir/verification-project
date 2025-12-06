@@ -1,47 +1,32 @@
-#Example script from gitlab documentation
-# https://docs.gitlab.com/ci/quick_start/
+image: ubuntu:22.04
 
-image: ubuntu:latest
+variables:
+  CMAKE_BUILD_TYPE: Debug
 
-stages :
-  - setup
-  - build
-  - test
-  - deploy
+stages: [build, test]
 
-setup: &setup
-  stage: setup
-  script:
-    - echo "Setting up environment..."
-    - apt-get update -y
-    - apt-get install -y ca-certificates build-essential cmake git
+.setup: &setup
+  - apt-get update
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates build-essential cmake git
+  - update-ca-certificates
+  - git config --global http.sslCAInfo /etc/ssl/certs/ca-certificates.crt
+  - rm -rf /var/lib/apt/lists/*
 
-
-build-job:
+build:
   stage: build
   before_script: *setup
   script:
-    - echo "Building project..."
-    - mkdir build
-    - cd build
-    - cmake ../ -j$(nproc)
-    - make
+    - cmake -S . -B build -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
+    - cmake --build build -- -j"$(nproc)"
   artifacts:
-    paths:
-      - build/VDSProject
-      - build/src/test/VDSProject_test
-      
-test-job:
-  stage: test
-  before_script: *setup
-  script:
-    - echo "Starting tests..."
-    - ./build/src/test/VDSProject_test
-    
+    when: always
+    paths: [build/]
+    expire_in: 1 week
 
-deploy-prod:
-  stage: deploy
+test:
+  stage: test
+  needs: ["build"]
   before_script: *setup
   script:
-    - echo "Executing main program..."
-    - ./build/VDSProject
+    - cd build
+    - ctest --output-on-failure -j"$(nproc)"
