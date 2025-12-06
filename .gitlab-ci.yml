@@ -1,7 +1,7 @@
 #Example script from gitlab documentation
 # https://docs.gitlab.com/ci/quick_start/
 
-image: ubuntu:22.04
+image: ubuntu:latest
 
 stages :
   - setup
@@ -12,6 +12,7 @@ stages :
 setup: &setup
   stage: setup
   script:
+    - echo "Setting up environment..."
     - apt-get update -y
     - apt-get install -y ca-certificates build-essential cmake git
 
