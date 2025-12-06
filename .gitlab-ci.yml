@@ -1,20 +1,29 @@
 #Example script from gitlab documentation
 # https://docs.gitlab.com/ci/quick_start/
 
-image: gcc:latest
+image: ubuntu:22.04
 
 stages :
+  - setup
   - build
   - test
   - deploy
 
+setup: &setup
+  stage: setup
+  script:
+    - apt-get update -y
+    - apt-get install -y ca-certificates build-essential cmake git
+
+
 build-job:
   stage: build
+  before_script: *setup
   script:
     - echo "Building project..."
     - mkdir build
     - cd build
-    - cmake ../
+    - cmake ../ -j$(nproc)
     - make
   artifacts:
     paths:
@@ -23,6 +32,7 @@ build-job:
       
 test-job:
   stage: test
+  before_script: *setup
   script:
     - echo "Starting tests..."
     - ./build/src/test/VDSProject_test
@@ -30,6 +40,7 @@ test-job:
 
 deploy-prod:
   stage: deploy
+  before_script: *setup
   script:
     - echo "Executing main program..."
     - ./build/VDSProject
