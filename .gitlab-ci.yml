@@ -16,7 +16,7 @@ build-job:
     - cd build
     - cmake ../
     - make
-  artofacts:
+  artifacts:
     paths:
       - build/VDSProject
       - build/src/test/VDSProject_test
