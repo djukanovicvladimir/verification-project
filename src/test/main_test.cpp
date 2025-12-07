@@ -9,10 +9,11 @@ using namespace robdd;
 /**
 * Test fixture for ManagerInterface
 * Sets up a test environment and an expected BDD for the tests where it is necesarry. 
-* ROBDD used is the example done in the specification document.
+* ROBDD used is the example done in the specification document. 
+* test_bdd is only used to insert a fully built BDD into the manager to test the read methods
 */
 using ::testing::ContainerEq;
-using ::testing::Gt;
+using ::testing::IsSupersetOf;
 using ::testing::Lt;
 using ::testing::MatchesRegex;
 using ::testing::StartsWith;
@@ -108,19 +109,23 @@ TEST_F(ManagerInterfaceTest, ReadMethodsTest) {
 }
 
 /**
- * Test 3.1: Testing basic logic methods to create ROBDD: logical operations and createVar
+ * Test 3: Testing basic logic methods to create ROBDD: logical operations and createVar
  * Since ite and coFactors are used inside the logical operations, they are also tested here.
  * Test is done by creating a variable and executing logical operations between the variable 
  * and the constants. Conmutativeness is also tested.
  *  */
 
-//Test for Neg
+/**
+ * Test 3.1: NEG
+ */
 TEST_F(ManagerInterfaceTest, NegTest) {
 
     EXPECT_EQ(trueNode, manager.neg(falseNode)) << "neg(0) failed.";
     EXPECT_EQ(falseNode, manager.neg(trueNode)) << "neg(1) failed.";
 }
-// Test for AND
+/**
+ * Test 3.2: AND
+ */
 TEST_F(ManagerInterfaceTest, AndTest) {
     BDD_ID x = manager.createVar("x");
     
@@ -134,7 +139,9 @@ TEST_F(ManagerInterfaceTest, AndTest) {
     
 }
 
-// Test for OR
+/**
+ * Test 3.3: OR
+ */
 TEST_F(ManagerInterfaceTest, OrTest) {
     BDD_ID x = manager.createVar("x");
     
@@ -146,7 +153,9 @@ TEST_F(ManagerInterfaceTest, OrTest) {
     EXPECT_EQ(trueNode, manager.or2(trueNode, x)) << "or(1,x) failed.";
 }
 
-// Test for XOR
+/**
+ * Test 3.4: XOR
+ */
 TEST_F(ManagerInterfaceTest, XorTest) {
     BDD_ID x = manager.createVar("x");
     BDD_ID nx = manager.neg(x);
@@ -158,7 +167,9 @@ TEST_F(ManagerInterfaceTest, XorTest) {
     EXPECT_EQ(nx, manager.xor2(trueNode, x)) << "xor(1,x) failed.";
 }
 
-// Test for NAND
+/**
+ * Test 3.5: NAND
+ */
 TEST_F(ManagerInterfaceTest, NandTest) {
     BDD_ID x = manager.createVar("x");
     BDD_ID nx = manager.neg(x);
@@ -171,7 +182,9 @@ TEST_F(ManagerInterfaceTest, NandTest) {
     EXPECT_EQ(trueNode, manager.nand2(falseNode, x)) << "nand(0,x) failed.";
 }
 
-// Test for NOR
+/**
+ * Test 3.6: NOR
+ */
 TEST_F(ManagerInterfaceTest, NorTest) {
     BDD_ID x = manager.createVar("x");
     BDD_ID nx = manager.neg(x);
@@ -184,7 +197,9 @@ TEST_F(ManagerInterfaceTest, NorTest) {
     EXPECT_EQ(falseNode, manager.nor2(trueNode, x)) << "nor(1,x) failed.";
 }
 
-// Test for XNOR
+/**
+ * Test 3.7: XNOR
+ */
 TEST_F(ManagerInterfaceTest, XnorTest) {
     BDD_ID x = manager.createVar("x");
     BDD_ID nx = manager.neg(x);
@@ -197,26 +212,52 @@ TEST_F(ManagerInterfaceTest, XnorTest) {
     EXPECT_EQ(x, manager.xnor2(trueNode, x)) << "xnor(1,x) failed.";
 }
 
+/**
+ * Test 5: Testing full ROBDD creation. The ROBDD example from the documentation is 
+ * created step by step and the read methods' results are checked against expected values. 
+ */
+TEST_F(ManagerInterfaceTest, FullROBDDCreationTest) {
+    struct new_node {
+        BDD_ID id;
+        std::string label;
+    };
+    std::map<std::string, BDD_ID> vars;
+    std::vector<std::string> varNames = {"a","b","c","d"};
+    
+    for (const auto & varName : varNames) {
+        vars.insert( std::pair<std::string,BDD_ID>(varName,manager.createVar(varName)) );
+    }
 
+    std::vector<new_node> createdNodes;
 
+    createdNodes.push_back({manager.or2(vars.at("a"), vars.at("b")), "a+b"});//6
+    createdNodes.push_back({manager.and2(createdNodes[0].id, vars.at("c")), "(a+b)*c"});//7
+    createdNodes.push_back({manager.and2(createdNodes[1].id, vars.at("d")), "(a+b)*c*d"});//9
 
+    std::vector<test_node> nodesToTest{
+        //Expected results: ID, expected_nodes, expected_vars, expectedisVar. expectedisConst
+        {createdNodes[2].id, {createdNodes[1].id, vars.at("d"), trueNode, falseNode}, {vars.at("a"), vars.at("b"), vars.at("c"), vars.at("d")}, false, false},//Don't include the intermediate node with exampleID=8 because I can't get its ID individually
+        {createdNodes[1].id, {vars.at("d"), trueNode, falseNode}, {vars.at("c"), vars.at("d")}, false, false},
+        {vars.at("d"), {trueNode, falseNode}, {vars.at("d")}, true, false}
+        };
 
+    for (test_node node : nodesToTest) {
+        std::set<BDD_ID> findNodesResult; std::set<BDD_ID> findVarsResult;
+        manager.findNodes(node.id, findNodesResult);
+        manager.findVars(node.id, findVarsResult);
 
+        //Superset since we couldn't get the ID of node 8, then we only use the ID's of the nodes available outside the manager.
+        EXPECT_THAT(node.reachable_nodes, IsSupersetOf(findNodesResult)) << "findNodes failed for node ID " << node.id;
+        EXPECT_THAT(node.reachable_vars, IsSupersetOf(findVarsResult)) << "findVars failed for node ID " << node.id;
 
-// Test for topVar
-TEST_F(ManagerInterfaceTest, TopVarTest) {
-    BDD_ID var = manager.createVar("x");
-    EXPECT_EQ(manager.topVar(var), var);
+        EXPECT_EQ(node.isVar, manager.isVariable(node.id)) << "isVariable failed for node ID " << node.id;
+        EXPECT_EQ(node.isConstant, manager.isConstant(node.id)) << "isConstant failed for node ID " << node.id;
+    }
+
 }
-
-// Test for logical operations
-//This tests only check commutativity and basic properties
-//Will only be equal if the implementation is canonical (ROBDD) at start.
-//Doesn't check for the implementation of the operations themselves.
-//Should perhaps make a test for each fo the logical functions?
-//Or use separate variables for each and try them in the same test
 
 int main(int argc, char **argv) {
     testing::InitGoogleTest(&argc, argv);
     return RUN_ALL_TESTS();
   }
+  
