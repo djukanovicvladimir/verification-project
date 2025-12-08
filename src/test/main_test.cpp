@@ -116,6 +116,15 @@ TEST_F(ManagerInterfaceTest, ReadMethodsTest) {
  *  */
 
 /**
+  * Test 3.0: createVar
+  */
+TEST_F(ManagerInterfaceTest, CreateVarTest) {
+    BDD_ID x = manager.createVar("x");
+    EXPECT_TRUE(manager.isVariable(x)) << "Created variable is not identified as variable.";
+    EXPECT_FALSE(manager.isConstant(x)) << "Created variable is incorrectly identified as constant.";
+    EXPECT_EQ("x", manager.getTopVarName(x)) << "getTopVarName failed for created variable.";
+}
+/**
  * Test 3.1: NEG
  */
 TEST_F(ManagerInterfaceTest, NegTest) {
