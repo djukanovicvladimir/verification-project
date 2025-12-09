@@ -6,11 +6,11 @@ variables:
 stages: [build, test]
 
 .setup: &setup
-  - apt-get update
-  - DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ca-certificates build-essential cmake git
-  - update-ca-certificates
+  - apt-get -qq update
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates build-essential cmake git
+  - update-ca-certificates > /dev/null
   - git config --global http.sslCAInfo /etc/ssl/certs/ca-certificates.crt
-  - rm -rf /var/lib/apt/lists/*
+  - rm -rf /var/lib/apt/lists/* >/dev/null
 
 build:
   stage: build

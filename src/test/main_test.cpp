@@ -14,9 +14,7 @@ using namespace robdd;
 */
 using ::testing::ContainerEq;
 using ::testing::IsSupersetOf;
-using ::testing::Lt;
-using ::testing::MatchesRegex;
-using ::testing::StartsWith;
+using ::testing::IsSubsetOf;
 
 
 class ManagerInterfaceTest : public ::testing::Test {
@@ -105,6 +103,8 @@ TEST_F(ManagerInterfaceTest, ReadMethodsTest) {
         EXPECT_EQ(node.isVar, manager.isVariable(node.id)) << "isVariable failed for node ID " << node.id;
         EXPECT_EQ(node.isConstant, manager.isConstant(node.id)) << "isConstant failed for node ID " << node.id;
     }
+
+    EXPECT_EQ(manager.uniqueTableSize(), test_bdd.size()) << "uniqueTableSize incorrect.";
     
 }
 
@@ -232,7 +232,7 @@ TEST_F(ManagerInterfaceTest, FullROBDDCreationTest) {
     };
     std::map<std::string, BDD_ID> vars;
     std::vector<std::string> varNames = {"a","b","c","d"};
-    
+    size_t expectedFinalSize = 10;// Including True and False nodes
     for (const auto & varName : varNames) {
         vars.insert( std::pair<std::string,BDD_ID>(varName,manager.createVar(varName)) );
     }
@@ -254,14 +254,23 @@ TEST_F(ManagerInterfaceTest, FullROBDDCreationTest) {
         std::set<BDD_ID> findNodesResult; std::set<BDD_ID> findVarsResult;
         manager.findNodes(node.id, findNodesResult);
         manager.findVars(node.id, findVarsResult);
+        
+        std::cout << "Testing findVars on node " << node.id << "\n";
+        std::cout << "Expected vars: ";
+        for (auto x : node.reachable_vars) std::cout << x << " ";
+        std::cout << "\nActual vars: ";
+        for (auto x : findVarsResult) std::cout << x << " ";
+        std::cout << "\n";
 
         //Superset since we couldn't get the ID of node 8, then we only use the ID's of the nodes available outside the manager.
-        EXPECT_THAT(node.reachable_nodes, IsSupersetOf(findNodesResult)) << "findNodes failed for node ID " << node.id;
-        EXPECT_THAT(node.reachable_vars, IsSupersetOf(findVarsResult)) << "findVars failed for node ID " << node.id;
+        EXPECT_THAT(node.reachable_nodes, IsSubsetOf(findNodesResult)) << "findNodes failed for node ID " << node.id;
+        EXPECT_THAT(node.reachable_vars, IsSubsetOf(findVarsResult)) << "findVars failed for node ID " << node.id;
 
         EXPECT_EQ(node.isVar, manager.isVariable(node.id)) << "isVariable failed for node ID " << node.id;
         EXPECT_EQ(node.isConstant, manager.isConstant(node.id)) << "isConstant failed for node ID " << node.id;
     }
+
+    EXPECT_EQ(manager.uniqueTableSize(), expectedFinalSize) << "uniqueTableSize incorrect.";
 
 }
 
