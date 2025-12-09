@@ -10,16 +10,15 @@ namespace robdd {
     }
 
     BDD_ID Manager::createVar(const std::string &label) {
-        BDD_ID new_id = uniqueTable.size();
-
         if (labelMap.find(label) != labelMap.end()) {
             return labelMap[label];   
         }
-        else {
-            uniqueTable.push_back(Node{true_id, false_id, new_id});
-            labelMap[label] = new_id;
-            return new_id;
-        }
+
+        BDD_ID id = uniqueTable.size();
+        uniqueTable.push_back(Node{true_id, false_id, id});
+        labelMap[label] = id;
+        ++next_variable_id;
+        return id;
     }
 
     const BDD_ID &Manager::True() {
@@ -38,10 +37,12 @@ namespace robdd {
     }
 
     bool Manager::isVariable(BDD_ID x) {
-        if(x != true_id && x != false_id) 
+        if((x >= 2) && (x < next_variable_id)) {
             return true;   
-        else
+        }
+        else {
             return false;
+        }
     }
 
     BDD_ID Manager::topVar(BDD_ID f) {
@@ -61,9 +62,6 @@ namespace robdd {
         }
         if (t == true_id && e == false_id) {
             return i;
-        }
-        if (t == false_id && e == true_id) {
-            return neg(i);  
         }
 
         BDD_ID vi = isConstant(i) ? std::numeric_limits<BDD_ID>::max() : topVar(i);
@@ -93,7 +91,7 @@ namespace robdd {
 
     BDD_ID Manager::coFactorTrue(BDD_ID f, BDD_ID x) {
         if (isConstant(f)) 
-        return f;
+            return f;
 
         const Node& node = uniqueTable[f];
         BDD_ID v = node.topVar;  
@@ -114,7 +112,7 @@ namespace robdd {
 
     BDD_ID Manager::coFactorFalse(BDD_ID f, BDD_ID x) {
         if (isConstant(f)) 
-        return f;
+            return f;
 
         const Node& node = uniqueTable[f];
         BDD_ID v = node.topVar;  
@@ -172,11 +170,11 @@ namespace robdd {
     }
 
     BDD_ID Manager::neg(BDD_ID a) {
-        return ite(a, 0, 1);
+        return ite(a, false_id, true_id);
     }
 
     BDD_ID Manager::nand2(BDD_ID a, BDD_ID b) {
-        return ite(a, neg(b), 1);
+        return ite(a, neg(b), true_id);
     }
 
     BDD_ID Manager::nor2(BDD_ID a, BDD_ID b) {

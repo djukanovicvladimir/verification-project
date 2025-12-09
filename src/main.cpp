@@ -25,5 +25,5 @@ int main(int argc, char* argv[])
     manager.printUniqueTable();
     std::cout << "Table size: " << manager.uniqueTableSize() << std::endl;
 
-    
+    return 0;
 }
