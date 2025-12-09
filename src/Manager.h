@@ -52,6 +52,8 @@ namespace robdd {
         BDD_ID coFactorTrue(BDD_ID f) override;
         BDD_ID coFactorFalse(BDD_ID f) override;
 
+        BDD_ID findOrCreateNode(BDD_ID topVar, BDD_ID low, BDD_ID high);
+
         BDD_ID and2(BDD_ID a, BDD_ID b) override;
         BDD_ID or2(BDD_ID a, BDD_ID b) override;
         BDD_ID xor2(BDD_ID a, BDD_ID b) override;

@@ -1,5 +1,7 @@
 #include "Manager.h"
 #include <iostream>
+#include <limits>
+#include <algorithm>
 
 namespace robdd {
 
@@ -48,9 +50,45 @@ namespace robdd {
 
     /* Needs to be implemented */
     BDD_ID Manager::ite(BDD_ID i, BDD_ID t, BDD_ID e) {
-        BDD_ID result = 0;
-        result = (i && t) || (!i && e);
-        return result;
+        if (i == true_id) {
+            return t;
+        }
+        if (i == false_id) {
+            return e;
+        }
+        if (t == e) {
+            return t;
+        }
+        if (t == true_id && e == false_id) {
+            return i;
+        }
+        if (t == false_id && e == true_id) {
+            return neg(i);  
+        }
+
+        BDD_ID vi = isConstant(i) ? std::numeric_limits<BDD_ID>::max() : topVar(i);
+        BDD_ID vt = isConstant(t) ? std::numeric_limits<BDD_ID>::max() : topVar(t);
+        BDD_ID ve = isConstant(e) ? std::numeric_limits<BDD_ID>::max() : topVar(e);
+
+        BDD_ID v = std::min({vi, vt, ve});  
+
+        BDD_ID i_low  = coFactorFalse(i, v);
+        BDD_ID i_high = coFactorTrue (i, v);
+
+        BDD_ID t_low  = coFactorFalse(t, v);
+        BDD_ID t_high = coFactorTrue (t, v);
+
+        BDD_ID e_low  = coFactorFalse(e, v);
+        BDD_ID e_high = coFactorTrue (e, v);
+
+        BDD_ID low  = ite(i_low,  t_low,  e_low);
+        BDD_ID high = ite(i_high, t_high, e_high);
+    
+        if (low == high) {
+            return low;
+        }
+
+        return findOrCreateNode(v, low, high);
     }
 
     BDD_ID Manager::coFactorTrue(BDD_ID f, BDD_ID x) {
@@ -64,9 +102,12 @@ namespace robdd {
             return node.high;
         if (x < v) 
             return f;
-
+        
         BDD_ID low_cf  = coFactorTrue(node.low,  x);
         BDD_ID high_cf = coFactorTrue(node.high, x);
+
+        if (low_cf == high_cf)
+            return low_cf;
 
         return ite(v, high_cf, low_cf);
     }
@@ -105,39 +146,45 @@ namespace robdd {
         return node.low;
     }
 
+    BDD_ID Manager::findOrCreateNode(BDD_ID topVar, BDD_ID low, BDD_ID high) {
+        for (BDD_ID id = 0; id < uniqueTable.size(); ++id) {
+            const Node& n = uniqueTable[id];
+            if (n.topVar == topVar && n.low == low && n.high == high) {
+                return id; 
+            }
+        }
+
+        BDD_ID id = uniqueTable.size();
+        uniqueTable.push_back(Node{high, low, topVar});
+        return id;
+}
+
     BDD_ID Manager::and2(BDD_ID a, BDD_ID b) {
-        (void)a; (void)b;
-        return 0;
+        return ite(a, b, false_id);
     }
 
     BDD_ID Manager::or2(BDD_ID a, BDD_ID b) {
-        (void)a; (void)b;
-        return 0;
+        return ite(a, true_id, b);
     }
 
     BDD_ID Manager::xor2(BDD_ID a, BDD_ID b) {
-        (void)a; (void)b;
-        return 0;
+        return ite(a, neg(b), b);
     }
 
     BDD_ID Manager::neg(BDD_ID a) {
-        (void)a;
-        return 0;
+        return ite(a, 0, 1);
     }
 
     BDD_ID Manager::nand2(BDD_ID a, BDD_ID b) {
-        (void)a; (void)b;
-        return 0;
+        return ite(a, neg(b), 1);
     }
 
     BDD_ID Manager::nor2(BDD_ID a, BDD_ID b) {
-        (void)a; (void)b;
-        return 0;
+        return ite(a, false_id, neg(b));
     }
 
     BDD_ID Manager::xnor2(BDD_ID a, BDD_ID b) {
-        (void)a; (void)b;
-        return 0;
+        return ite(a, b, neg(b));
     }
 
     std::string Manager::getTopVarName(const BDD_ID &root) {
