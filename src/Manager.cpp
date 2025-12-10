@@ -1,6 +1,5 @@
 #include "Manager.h"
 #include <iostream>
-#include <limits>
 #include <algorithm>
 
 namespace robdd {
@@ -10,6 +9,7 @@ namespace robdd {
     }
 
     BDD_ID Manager::createVar(const std::string &label) {
+        // Check if variable already exists
         if (labelMap.find(label) != labelMap.end()) {
             return labelMap[label];   
         }
@@ -21,14 +21,17 @@ namespace robdd {
         return id;
     }
 
+    // Returns the ID representing terminal case True (1)
     const BDD_ID &Manager::True() {
         return true_id;
     }
 
+    // Returns the ID representing terminal case False (0)
     const BDD_ID &Manager::False() {
         return false_id;
     }
 
+    // Checks whether the given ID is terminal case
     bool Manager::isConstant(BDD_ID f) {
         if (f == true_id || f == false_id)
             return true;
@@ -36,6 +39,7 @@ namespace robdd {
             return false;
     }
 
+    // Checks if the given ID is variable node (???)
     bool Manager::isVariable(BDD_ID x) {
         if((x >= 2) && (x < next_variable_id)) {
             return true;   
@@ -45,12 +49,14 @@ namespace robdd {
         }
     }
 
+    // Returns the ID of the top variable of the given node (???)
     BDD_ID Manager::topVar(BDD_ID f) {
         return uniqueTable[f].topVar;
     }
 
-    /* Needs to be implemented */
+    /// Implements the ite algorithm
     BDD_ID Manager::ite(BDD_ID i, BDD_ID t, BDD_ID e) {
+        // Check for terminal cases
         if (i == true_id) {
             return t;
         }
@@ -64,12 +70,16 @@ namespace robdd {
             return i;
         }
 
-        BDD_ID vi = isConstant(i) ? std::numeric_limits<BDD_ID>::max() : topVar(i);
-        BDD_ID vt = isConstant(t) ? std::numeric_limits<BDD_ID>::max() : topVar(t);
-        BDD_ID ve = isConstant(e) ? std::numeric_limits<BDD_ID>::max() : topVar(e);
+        // Check whether the node is a constant, if so assign it a ID
+        // If not, get its top variable
+        BDD_ID vi = isConstant(i) ? uniqueTable.size() : topVar(i);
+        BDD_ID vt = isConstant(t) ? uniqueTable.size() : topVar(t);
+        BDD_ID ve = isConstant(e) ? uniqueTable.size() : topVar(e);
 
+        // Select the top var among the three
         BDD_ID v = std::min({vi, vt, ve});  
 
+        // Compute cofactors
         BDD_ID i_low  = coFactorFalse(i, v);
         BDD_ID i_high = coFactorTrue (i, v);
 
@@ -86,6 +96,7 @@ namespace robdd {
             return low;
         }
 
+        // Uniqueness check 
         return findOrCreateNode(v, low, high);
     }
 
@@ -93,20 +104,26 @@ namespace robdd {
         if (isConstant(f)) 
             return f;
 
+        // Get the top variable of f
         const Node& node = uniqueTable[f];
         BDD_ID v = node.topVar;  
 
+        // Already at the top of this node
         if (x == v) 
             return node.high;
+        // x doesn't appear in f
         if (x < v) 
             return f;
         
+        // x > v, need to go deeper
         BDD_ID low_cf  = coFactorTrue(node.low,  x);
         BDD_ID high_cf = coFactorTrue(node.high, x);
 
+        // If both branches lead to same result
         if (low_cf == high_cf)
             return low_cf;
 
+        // Build new node with cofactored branches
         return ite(v, high_cf, low_cf);
     }
 
@@ -124,6 +141,9 @@ namespace robdd {
 
         BDD_ID low_cf  = coFactorFalse(node.low,  x);
         BDD_ID high_cf = coFactorFalse(node.high, x);
+
+        if (low_cf == high_cf)
+            return low_cf;
 
         return ite(v, high_cf, low_cf);
     }
@@ -145,13 +165,15 @@ namespace robdd {
     }
 
     BDD_ID Manager::findOrCreateNode(BDD_ID topVar, BDD_ID low, BDD_ID high) {
+        // Go through nodes in the table, check if a node with these exact properties already exists
         for (BDD_ID id = 0; id < uniqueTable.size(); ++id) {
             const Node& n = uniqueTable[id];
             if (n.topVar == topVar && n.low == low && n.high == high) {
                 return id; 
             }
         }
-
+    
+        // If no match found, create a new node and add it to the table
         BDD_ID id = uniqueTable.size();
         uniqueTable.push_back(Node{high, low, topVar});
         return id;
