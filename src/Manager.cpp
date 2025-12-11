@@ -4,9 +4,29 @@
 
 namespace robdd {
 
-    void Manager::insert(std::set<BDD_node> node){
-        return;
-    }
+    void Manager::insert(std::set<BDD_node> nodes){
+        BDD_ID max_id = 0;
+        for (const auto &bn : nodes) {
+            if (bn.id > max_id) {
+                max_id = bn.id;
+            }
+        }
+
+        if (uniqueTable.size() <= max_id) {
+            uniqueTable.resize(max_id + 1);
+        }
+
+        for (const auto &bn : nodes) {
+            uniqueTable[bn.id].high   = bn.high;
+            uniqueTable[bn.id].low    = bn.low;
+            uniqueTable[bn.id].topVar = bn.top;
+
+            if (!bn.label.empty()) {
+                labelMap[bn.label] = bn.id;
+            }
+        }
+}
+
 
     BDD_ID Manager::createVar(const std::string &label) {
         // Check if variable already exists
@@ -17,7 +37,6 @@ namespace robdd {
         BDD_ID id = uniqueTable.size();
         uniqueTable.push_back(Node{true_id, false_id, id});
         labelMap[label] = id;
-        ++next_variable_id;
         return id;
     }
 
@@ -39,9 +58,10 @@ namespace robdd {
             return false;
     }
 
-    // Checks if the given ID is variable node (???)
+    // Checks if the given ID is variable node
     bool Manager::isVariable(BDD_ID x) {
-        if((x >= 2) && (x < next_variable_id)) {
+        const Node& n = uniqueTable[x];
+        if((n.topVar == x) && (n.low == false_id) && (n.high == true_id)) {
             return true;   
         }
         else {
@@ -49,7 +69,7 @@ namespace robdd {
         }
     }
 
-    // Returns the ID of the top variable of the given node (???)
+    // Returns the ID of the top variable of the given node
     BDD_ID Manager::topVar(BDD_ID f) {
         return uniqueTable[f].topVar;
     }
@@ -109,56 +129,65 @@ namespace robdd {
         BDD_ID v = node.topVar;  
 
         // Already at the top of this node
-        if (x == v) 
+        if (x == v) {
             return node.high;
+        }
         // x doesn't appear in f
-        if (x < v) 
+        if (x < v) {
             return f;
+        }
         
         // x > v, need to go deeper
         BDD_ID low_cf  = coFactorTrue(node.low,  x);
         BDD_ID high_cf = coFactorTrue(node.high, x);
 
         // If both branches lead to same result
-        if (low_cf == high_cf)
+        if (low_cf == high_cf) {
             return low_cf;
+        }
 
         // Build new node with cofactored branches
         return ite(v, high_cf, low_cf);
     }
 
     BDD_ID Manager::coFactorFalse(BDD_ID f, BDD_ID x) {
-        if (isConstant(f)) 
+        if (isConstant(f)) {
             return f;
+        }
 
         const Node& node = uniqueTable[f];
         BDD_ID v = node.topVar;  
 
-        if (x == v) 
+        if (x == v) {
             return node.low;
-        if (x < v) 
+        }
+        if (x < v) { 
             return f;
+        }
 
         BDD_ID low_cf  = coFactorFalse(node.low,  x);
         BDD_ID high_cf = coFactorFalse(node.high, x);
 
-        if (low_cf == high_cf)
+        if (low_cf == high_cf) {
             return low_cf;
+        }
 
         return ite(v, high_cf, low_cf);
     }
 
     BDD_ID Manager::coFactorTrue(BDD_ID f) {
-        if (isConstant(f))
+        if (isConstant(f)) {
             return f;
+        }
 
         const Node& node = uniqueTable[f];
         return node.high;
     }
 
     BDD_ID Manager::coFactorFalse(BDD_ID f) {
-        if (isConstant(f))
+        if (isConstant(f)) {
             return f;
+        }
 
         const Node& node = uniqueTable[f];
         return node.low;
@@ -208,16 +237,68 @@ namespace robdd {
     }
 
     std::string Manager::getTopVarName(const BDD_ID &root) {
-        (void)root;
-        return std::string();
+        // Get the top variable ID 
+        BDD_ID topVarId = topVar(root);
+        
+        // Return the label for this variable ID if it exists
+        for (const auto& pair : labelMap) {
+            if (pair.second == topVarId) {
+                return pair.first;  
+            }
+        }
+        
+        // If not found
+        if (topVarId == 0) {
+            return "False";
+        }
+        if (topVarId == 1) {
+            return "True";
+        }
+        
+        return "";  // Variable has no label
     }
 
     void Manager::findNodes(const BDD_ID &root, std::set<BDD_ID> &nodes_of_root) {
-        (void)root; (void)nodes_of_root;
+        // If root is already in the set, we've visited it
+        if (nodes_of_root.count(root) > 0) {
+            return;
+        }
+        
+        // Add the current node to the set
+        nodes_of_root.insert(root);
+        
+        // If it's a constant (terminal node), stop recursion
+        if (isConstant(root)) {
+            return;
+        }
+        
+        // Get the node's successors
+        const Node& node = uniqueTable[root];
+        findNodes(node.high, nodes_of_root);
+        findNodes(node.low, nodes_of_root);
     }
 
     void Manager::findVars(const BDD_ID &root, std::set<BDD_ID> &vars_of_root) {
-        (void)root; (void)vars_of_root;
+        std::set<BDD_ID> nodes_of_root;
+        findNodes(root, nodes_of_root);
+
+        for (const BDD_ID id : nodes_of_root) {
+            // skip terminals
+            if (isConstant(id)) {
+                continue;
+            }
+
+            // get top variable for the node 
+            BDD_ID tv = topVar(id);
+            if (tv >= uniqueTable.size()) {
+                continue;
+            }
+            if (isConstant(tv)) {
+                continue;
+            }
+
+            vars_of_root.insert(tv);
+        }
     }
 
     size_t Manager::uniqueTableSize() {

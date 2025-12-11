@@ -24,17 +24,12 @@ namespace robdd {
         std::unordered_map<std::string, BDD_ID> labelMap;
     
     public:
-        BDD_ID next_variable_id = 2; // Keep track of the next variable ID
         Manager() {
             // create False node at ID 0
             uniqueTable.push_back(Node{0, 0, 0});
-            false_id = 0;
 
             // create True node at ID 1
             uniqueTable.push_back(Node{1, 1, 1});
-            true_id = 1;
-            
-            next_variable_id = 2;
         }
         void insert(std::set<BDD_node> node);
         
