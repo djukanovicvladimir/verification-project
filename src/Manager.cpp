@@ -366,8 +366,12 @@ namespace robdd {
             ofs << "  id" << cur << " -> id" << n.low  << " [style=dashed, color=gray];\n";
 
             // push children
-            if (n.high < uniqueTable.size()) stack.push_back(n.high);
-            if (n.low  < uniqueTable.size()) stack.push_back(n.low);
+            if (n.high < uniqueTable.size()) {
+                stack.push_back(n.high);
+            }
+            if (n.low  < uniqueTable.size()) {
+                stack.push_back(n.low);
+            }
         }
 
         ofs << "}\n";
