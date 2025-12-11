@@ -6,8 +6,8 @@ variables:
 stages: [build, test]
 
 .setup: &setup
-  - apt-get -qq update
-  - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates build-essential cmake git
+  - apt-get -qq -o Acquire::Retries=3 update
+  - DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends ca-certificates build-essential cmake git lcov
   - update-ca-certificates > /dev/null
   - git config --global http.sslCAInfo /etc/ssl/certs/ca-certificates.crt
   - rm -rf /var/lib/apt/lists/* >/dev/null
@@ -28,4 +28,5 @@ test:
   needs: ["build"]
   before_script: *setup
   script:
-    - ./build/src/test/VDSProject_test
+    - chmod +x test_with_coverage.sh
+    - ./test_with_coverage.sh
