@@ -65,3 +65,8 @@ link_directories(${CMAKE_SOURCE_DIR}/src/verify/)
 add_subdirectory(src)
 add_executable(VDSProject src/main.cpp)
 target_link_libraries(VDSProject Manager)
+target_compile_options(VDSProject PRIVATE --coverage -O0 -g)
+target_link_options(VDSProject  PRIVATE --coverage)
+
+target_compile_options(VDSProject_test PRIVATE --coverage -O0 -g)
+target_link_options(VDSProject_test  PRIVATE --coverage)

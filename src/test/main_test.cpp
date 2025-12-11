@@ -222,6 +222,33 @@ TEST_F(ManagerInterfaceTest, XnorTest) {
 }
 
 /**
+ * Test 3.8: Cofactors
+ */
+TEST_F(ManagerInterfaceTest, CofactorTest) {
+    BDD_ID x = manager.createVar("x");
+    BDD_ID nx = manager.neg(x);
+
+    EXPECT_EQ(trueNode, manager.coFactorTrue(x)) << "coFactorTrue(x) failed.";
+    EXPECT_EQ(falseNode, manager.coFactorFalse(x)) << "coFactorFalse(x) failed.";
+
+    EXPECT_EQ(falseNode, manager.coFactorTrue(nx)) << "coFactorTrue(neg(x)) failed.";
+    EXPECT_EQ(trueNode, manager.coFactorFalse(nx)) << "coFactorFalse(neg(x)) failed.";
+}
+
+/**
+ * Test 3.9: Testing ITE
+ */
+TEST_F(ManagerInterfaceTest, IteTest) {
+    BDD_ID x = manager.createVar("x");
+    BDD_ID nx = manager.neg(x);
+
+    EXPECT_EQ(x, manager.ite(trueNode, x, nx)) << "ite(1,x,neg(x)) failed.";
+    EXPECT_EQ(nx, manager.ite(falseNode, x, nx)) << "ite(0,x,neg(x)) failed.";
+    EXPECT_EQ(x, manager.ite(x, trueNode, falseNode)) << "x=ite(x,1,0) failed.";
+    EXPECT_EQ(nx, manager.ite(x, falseNode, trueNode)) << "~x=ite(x,0,1) failed.";
+}
+
+/**
  * Test 5: Testing full ROBDD creation. The ROBDD example from the documentation is 
  * created step by step and the read methods' results are checked against expected values. 
  */

@@ -7,3 +7,5 @@ add_test(NAME TestSuite COMMAND VDSProject_test)
 target_link_libraries(VDSProject_test Manager)
 target_link_libraries(VDSProject_test gtest gtest_main gmock gmock_main pthread)
 
+target_compile_options(VDSProject_test PRIVATE --coverage -O0 -g)
+target_link_options(VDSProject_test  PRIVATE --coverage)
