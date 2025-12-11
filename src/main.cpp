@@ -22,8 +22,16 @@ int main(int argc, char* argv[])
 
     std::cout << "Adding variables a, b, c, d\n" << std::endl;
 
+    BDD_ID ab = manager.or2(a, b);          // a + b
+    BDD_ID cd = manager.and2(c, d);         // c * d
+    BDD_ID f = manager.and2(ab, cd);         // (a + b) * c * d  
+
     manager.printUniqueTable();
     std::cout << "Table size: " << manager.uniqueTableSize() << std::endl;
+
+    std::cout << "\nROBDD built successfully!" << std::endl;
+    manager.visualizeBDD("robdd_visualization.dot", f);
+    std::cout << "ROBDD visualization saved to build/robdd_visualization.dot" << std::endl;
 
     return 0;
 }

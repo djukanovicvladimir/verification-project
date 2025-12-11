@@ -1,6 +1,9 @@
 #include "Manager.h"
 #include <iostream>
+#include <limits>
 #include <algorithm>
+#include <fstream>
+#include <sstream>
 
 namespace robdd {
 
@@ -316,7 +319,59 @@ namespace robdd {
     }
 
     void Manager::visualizeBDD(std::string filepath, BDD_ID &root) {
-        (void)filepath; (void)root;
+        std::ofstream ofs(filepath);
+        if (!ofs.is_open()) {
+            std::cerr << "visualizeBDD: cannot open " << filepath << " for writing\n";
+            return;
+        }
+
+        std::set<BDD_ID> visited;
+        std::vector<BDD_ID> stack;
+        stack.push_back(root);
+
+        ofs << "Digraph ROBDD {" << "\n";
+
+        while (!stack.empty()) {
+            BDD_ID cur = stack.back();
+            stack.pop_back();
+            if (visited.count(cur)) {
+                continue;
+            }
+            visited.insert(cur);
+
+            // terminal nodes
+            if (isConstant(cur)) {
+                std::string label = (cur == true_id ? "True" : "False");
+                ofs << "  id" << cur << " [shape=box,label=\"" << label << "\"];\n";
+                continue;
+            }
+
+            // safe access
+            if (cur >= uniqueTable.size()) {
+                ofs << "  id" << cur << " [label=\"<invalid:" << cur << ">\"];\n";
+                continue;
+            }
+
+            const Node &n = uniqueTable[cur];
+            std::string varname = getTopVarName(n.topVar);
+            if (varname.empty()) {
+                std::ostringstream ss; ss << "v" << n.topVar;
+                varname = ss.str();
+            }
+
+            ofs << "  id" << cur << " [label=\"" << varname << "\"];\n";
+
+            // draw edges: high (1) solid, low (0) dashed
+            ofs << "  id" << cur << " -> id" << n.high << " [color=black];\n";
+            ofs << "  id" << cur << " -> id" << n.low  << " [style=dashed, color=gray];\n";
+
+            // push children
+            if (n.high < uniqueTable.size()) stack.push_back(n.high);
+            if (n.low  < uniqueTable.size()) stack.push_back(n.low);
+        }
+
+        ofs << "}\n";
+        ofs.close();
     }
 
 } // namespace robdd
