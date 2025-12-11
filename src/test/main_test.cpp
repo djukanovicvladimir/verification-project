@@ -87,10 +87,10 @@ TEST_F(ManagerInterfaceTest, ReadMethodsTest) {
     // };
     std::vector<test_node> nodesToTest{
             //Expected results: ID, expected_nodes, expected_vars, expectedisVar. expectedisConst
-            {9, {8,7,5,0,1}, {2,3,4,5}, false, false},
-            {8, {7,5,0,1}, {3,4,5}, false, false},
-            {7, {5,0,1}, {4,5}, false, false},
-            {5, {0,1}, {5}, true, false}
+            {9, {9,8,7,5,0,1}, {2,3,4,5}, false, false},
+            {8, {8,7,5,0,1}, {3,4,5}, false, false},
+            {7, {7,5,0,1}, {4,5}, false, false},
+            {5, {5,0,1}, {5}, true, false}
             };
     for (test_node node : nodesToTest) {
         std::set<BDD_ID> findNodesResult; std::set<BDD_ID> findVarsResult;
@@ -267,8 +267,8 @@ TEST_F(ManagerInterfaceTest, FullROBDDCreationTest) {
     std::vector<new_node> createdNodes;
 
     createdNodes.push_back({manager.or2(vars.at("a"), vars.at("b")), "a+b"});//6
-    createdNodes.push_back({manager.and2(createdNodes[0].id, vars.at("c")), "(a+b)*c"});//7
-    createdNodes.push_back({manager.and2(createdNodes[1].id, vars.at("d")), "(a+b)*c*d"});//9
+    createdNodes.push_back({manager.and2(vars.at("c"), vars.at("d")), "c*d"});//7
+    createdNodes.push_back({manager.and2(createdNodes[1].id, createdNodes[0].id), "(a+b)*c*d"});//9
 
     std::vector<test_node> nodesToTest{
         //Expected results: ID, expected_nodes, expected_vars, expectedisVar. expectedisConst
@@ -298,7 +298,6 @@ TEST_F(ManagerInterfaceTest, FullROBDDCreationTest) {
     }
 
     EXPECT_EQ(manager.uniqueTableSize(), expectedFinalSize) << "uniqueTableSize incorrect.";
-
 }
 
 int main(int argc, char **argv) {
