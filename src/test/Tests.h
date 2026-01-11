@@ -9,10 +9,10 @@
 #include "../Manager.h"
 
 struct test_node{
-    robdd::BDD_ID id;
+    ClassProject::BDD_ID id;
 
-    std::set<robdd::BDD_ID> reachable_nodes;
-    std::set<robdd::BDD_ID> reachable_vars;
+    std::set<ClassProject::BDD_ID> reachable_nodes;
+    std::set<ClassProject::BDD_ID> reachable_vars;
 
     bool isVar;
     bool isConstant;

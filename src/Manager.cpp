@@ -5,7 +5,7 @@
 #include <fstream>
 #include <sstream>
 
-namespace robdd {
+namespace ClassProject {
 
     /** 
      * @brief Copies a unique table from outside so that the method ReadMethodsTest can be performed
@@ -488,4 +488,4 @@ namespace robdd {
         ofs.close();
     }
 
-} // namespace robdd
+} // namespace ClassProject

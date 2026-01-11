@@ -8,7 +8,7 @@
 #include <string>
 #include <set>
 
-namespace robdd {//changed the name of the namespace as ClassProject is too annoying to write, change it back if you will and let me know 
+namespace ClassProject {//changed the name of the namespace as ClassProject is too annoying to write, change it back if you will and let me know 
 
     typedef size_t BDD_ID;
     

@@ -6,7 +6,7 @@
 #include <string>
 #include "Manager.h"
 
-using namespace robdd;
+using namespace ClassProject;
 
 int main(int argc, char* argv[])
 {    

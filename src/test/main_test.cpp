@@ -5,7 +5,7 @@
 #include "ManagerInterface.h"
 #include "Manager.h" // Replace with the actual implementation header
 
-using namespace robdd;
+using namespace ClassProject;
 /**
 * Test fixture for ManagerInterface
 * Sets up a test environment and an expected BDD for the tests where it is necesarry. 

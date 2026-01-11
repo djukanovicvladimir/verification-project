@@ -7,7 +7,7 @@
 #include <vector>
 #include <unordered_map>
 
-namespace robdd {
+namespace ClassProject {
 
     class Manager : public ManagerInterface {
         
@@ -71,6 +71,6 @@ namespace robdd {
         void visualizeBDD(std::string filepath, BDD_ID &root) override;
     };
 
-} // namespace robdd
+} // namespace ClassProject
 
 #endif
