@@ -1,0 +1,1 @@
+/usr/bin/c++  -fPIC -std=c++17   CMakeFiles/VDSProject_verify.dir/main_verify.cpp.o -o VDSProject_verify   -L/home/vlad/vdsproject/vdscp07/lib  -L/home/vlad/vdsproject/vdscp07/src  -L/home/vlad/vdsproject/vdscp07/src/test  -L/home/vlad/vdsproject/vdscp07/src/bench  -L/home/vlad/vdsproject/vdscp07/src/verify 
