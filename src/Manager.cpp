@@ -114,48 +114,57 @@ namespace ClassProject {
      * @return The BDD_ID of the resulting node after applying ITE.
      */
     BDD_ID Manager::ite(BDD_ID i, BDD_ID t, BDD_ID e) {
+        // Check computed table first (O(1) lookup)
+        std::string cacheKey = makeComputedKey(i, t, e);
+        auto it = computedTable.find(cacheKey);
+        if (it != computedTable.end()) {
+            return it->second;
+        }
+
         // Check for terminal cases
+        BDD_ID result;
         if (i == true_id) {
-            return t;
+            result = t;
+        } else if (i == false_id) {
+            result = e;
+        } else if (t == e) {
+            result = t;
+        } else if (t == true_id && e == false_id) {
+            result = i;
+        } else {
+            // Check whether the node is a constant, if so assign it a ID
+            // If not, get its top variable
+            BDD_ID vi = isConstant(i) ? uniqueTable.size() : topVar(i);
+            BDD_ID vt = isConstant(t) ? uniqueTable.size() : topVar(t);
+            BDD_ID ve = isConstant(e) ? uniqueTable.size() : topVar(e);
+
+            // Select the top var among the three
+            BDD_ID v = std::min({vi, vt, ve});  
+
+            // Compute cofactors
+            BDD_ID i_low  = coFactorFalse(i, v);
+            BDD_ID i_high = coFactorTrue (i, v);
+
+            BDD_ID t_low  = coFactorFalse(t, v);
+            BDD_ID t_high = coFactorTrue (t, v);
+
+            BDD_ID e_low  = coFactorFalse(e, v);
+            BDD_ID e_high = coFactorTrue (e, v);
+
+            BDD_ID low  = ite(i_low,  t_low,  e_low);
+            BDD_ID high = ite(i_high, t_high, e_high);
+        
+            if (low == high) {
+                result = low;
+            } else {
+                // Uniqueness check 
+                result = findOrCreateNode(v, low, high);
+            }
         }
-        if (i == false_id) {
-            return e;
-        }
-        if (t == e) {
-            return t;
-        }
-        if (t == true_id && e == false_id) {
-            return i;
-        }
 
-        // Check whether the node is a constant, if so assign it a ID
-        // If not, get its top variable
-        BDD_ID vi = isConstant(i) ? uniqueTable.size() : topVar(i);
-        BDD_ID vt = isConstant(t) ? uniqueTable.size() : topVar(t);
-        BDD_ID ve = isConstant(e) ? uniqueTable.size() : topVar(e);
-
-        // Select the top var among the three
-        BDD_ID v = std::min({vi, vt, ve});  
-
-        // Compute cofactors
-        BDD_ID i_low  = coFactorFalse(i, v);
-        BDD_ID i_high = coFactorTrue (i, v);
-
-        BDD_ID t_low  = coFactorFalse(t, v);
-        BDD_ID t_high = coFactorTrue (t, v);
-
-        BDD_ID e_low  = coFactorFalse(e, v);
-        BDD_ID e_high = coFactorTrue (e, v);
-
-        BDD_ID low  = ite(i_low,  t_low,  e_low);
-        BDD_ID high = ite(i_high, t_high, e_high);
-    
-        if (low == high) {
-            return low;
-        }
-
-        // Uniqueness check 
-        return findOrCreateNode(v, low, high);
+        // Store result in computed table before returning
+        computedTable[cacheKey] = result;
+        return result;
     }
 
     /**
@@ -185,11 +194,6 @@ namespace ClassProject {
         BDD_ID low_cf  = coFactorTrue(node.low,  x);
         BDD_ID high_cf = coFactorTrue(node.high, x);
 
-        // If both branches lead to same result
-        if (low_cf == high_cf) {
-            return low_cf;
-        }
-
         // Build new node with cofactored branches
         return ite(v, high_cf, low_cf);
     }
@@ -217,10 +221,6 @@ namespace ClassProject {
 
         BDD_ID low_cf  = coFactorFalse(node.low,  x);
         BDD_ID high_cf = coFactorFalse(node.high, x);
-
-        if (low_cf == high_cf) {
-            return low_cf;
-        }
 
         return ite(v, high_cf, low_cf);
     }

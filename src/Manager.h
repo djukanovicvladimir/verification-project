@@ -22,6 +22,15 @@ namespace ClassProject {
         };
         std::vector<Node> uniqueTable;
         std::unordered_map<std::string, BDD_ID> labelMap;
+        
+        // Computed table: cache for ite(f, g, h) results
+        // Key format: "ite:f:g:h"
+        std::unordered_map<std::string, BDD_ID> computedTable;
+
+        // Helper to create canonical key for computed table
+        inline std::string makeComputedKey(BDD_ID f, BDD_ID g, BDD_ID h) const {
+            return "ite:" + std::to_string(f) + ":" + std::to_string(g) + ":" + std::to_string(h);
+        }
     
     public:
         Manager() {
@@ -31,6 +40,12 @@ namespace ClassProject {
             // create True node at ID 1
             uniqueTable.push_back(Node{1, 1, 1});
         }
+
+        // Clear computed table between independent BDD constructions (optional)
+        void clearComputedTable() {
+            computedTable.clear();
+        }
+
         void insert(std::set<BDD_node> node);
         
         BDD_ID createVar(const std::string &label) override;
