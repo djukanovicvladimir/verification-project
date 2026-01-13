@@ -304,7 +304,6 @@ namespace ClassProject {
             BDD_ID id = uniqueTable.size();
             uniqueTable.insert({id, Node{high, low, topVar}});
             reverseUniqueTable.insert({Node{high, low, topVar},id});
-            labelTable.insert({std::to_string(id), id});
             return id;
         }
         // If no match found, create a new node and add it to the table
