@@ -137,7 +137,7 @@ namespace ClassProject {
      */
     BDD_ID Manager::ite(BDD_ID i, BDD_ID t, BDD_ID e) {
         // Check computed table first (O(1) lookup)
-        iteTuple cacheKey{i, t, e};
+        Node cacheKey{i, t, e};
         auto it = computedTable.find(cacheKey);
         if (it != computedTable.end()) {
             return it->second;
