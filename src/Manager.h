@@ -28,6 +28,16 @@ namespace ClassProject {
 
         };
 
+        struct iteTuple {
+            BDD_ID a;
+            BDD_ID b; 
+            BDD_ID c;
+            
+            bool operator==(const iteTuple& o) const {
+                return a == o.a && b == o.b && c == o.c;
+            }
+        };
+
         struct NodeHash {
             std::size_t operator()(const Node& k) const noexcept {
                 std::size_t h1 = std::hash<size_t>{}(k.topVar);
@@ -39,6 +49,18 @@ namespace ClassProject {
                 seed ^= h2 + 0x9e3779b9 + (seed << 6) + (seed >> 2);
                 seed ^= h3 + 0x9e3779b9 + (seed << 6) + (seed >> 2);
         
+                return seed;
+            }
+        };
+
+        struct iteHash {
+            std::size_t operator()(const iteTuple& k) const noexcept {
+                std::size_t h1 = std::hash<BDD_ID>{}(k.a);
+                std::size_t h2 = std::hash<BDD_ID>{}(k.b);
+                std::size_t h3 = std::hash<BDD_ID>{}(k.c);
+                std::size_t seed = h1;
+                seed ^= h2 + 0x9e3779b97f4a7c15ULL + (seed << 6) + (seed >> 2);
+                seed ^= h3 + 0x9e3779b97f4a7c15ULL + (seed << 6) + (seed >> 2);
                 return seed;
             }
         };
@@ -59,13 +81,7 @@ namespace ClassProject {
         //If the user createstwo nodes with the same string, its his problem
 
         // Computed table: cache for ite(f, g, h) results
-        // Key format: "ite:f:g:h"
-        std::unordered_map<std::string, BDD_ID> computedTable;
-
-        // Helper to create canonical key for computed table
-        inline std::string makeComputedKey(BDD_ID f, BDD_ID g, BDD_ID h) const {
-            return "ite:" + std::to_string(f) + ":" + std::to_string(g) + ":" + std::to_string(h);
-        }
+        std::unordered_map<iteTuple, BDD_ID, iteHash> computedTable;
     
     public:
         Manager() {
@@ -76,11 +92,6 @@ namespace ClassProject {
             reverseUniqueTable.insert({Node{1, 1, 1}, 1});
             labelTable.insert({"False", 0});
             labelTable.insert({"True", 1});
-        }
-
-        // Clear computed table between independent BDD constructions (optional)
-        void clearComputedTable() {
-            computedTable.clear();
         }
 
         void insert(std::set<BDD_node> node);
