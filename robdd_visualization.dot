@@ -1,0 +1,17 @@
+digraph ROBDD {
+  rankdir=TB;
+  id0 [shape=box, label="False"];
+  id1 [shape=box, label="True"];
+  id5 [shape=circle, label="v5"];
+  id5 -> id1 [style=solid];
+  id5 -> id0 [style=dashed, color=gray];
+  id7 [shape=circle, label="v4"];
+  id7 -> id5 [style=solid];
+  id7 -> id0 [style=dashed, color=gray];
+  id8 [shape=circle, label="v3"];
+  id8 -> id7 [style=solid];
+  id8 -> id0 [style=dashed, color=gray];
+  id9 [shape=circle, label="v2"];
+  id9 -> id7 [style=solid];
+  id9 -> id8 [style=dashed, color=gray];
+}

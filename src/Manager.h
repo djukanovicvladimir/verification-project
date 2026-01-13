@@ -19,10 +19,45 @@ namespace ClassProject {
             BDD_ID high;
             BDD_ID low;
             BDD_ID topVar;
+
+            bool operator==(const Node& other) const {
+                return topVar == other.topVar &&
+                       low == other.low &&
+                       high == other.high;
+            }
+
         };
-        std::vector<Node> uniqueTable;
-        std::unordered_map<std::string, BDD_ID> labelMap;
+
+        struct NodeHash {
+            std::size_t operator()(const Node& k) const noexcept {
+                std::size_t h1 = std::hash<size_t>{}(k.topVar);
+                std::size_t h2 = std::hash<size_t>{}(k.low);
+                std::size_t h3 = std::hash<size_t>{}(k.high);
         
+                // Combine hashes
+                std::size_t seed = h1;
+                seed ^= h2 + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+                seed ^= h3 + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+        
+                return seed;
+            }
+        };
+        /**
+         * 
+         * Intention: Change containers to something akin to 
+         * unordered_map<BDD_ID, Node>. BDD_ID ideally would be a hash
+         * from topVar, low, high. Any other way to ensure uniqueness?
+         * This implies a change anywhere the uniqueTable is accessed.
+         * 
+         * Proposal: BDD_ID = "topvar:low:high".toint()
+         */
+
+         // std::vector<Node> uniqueTable;
+        std::unordered_map<BDD_ID, Node> uniqueTable;
+        std::unordered_map<Node, BDD_ID, NodeHash> reverseUniqueTable;
+        std::unordered_map<std::string, BDD_ID> labelTable;
+        //If the user createstwo nodes with the same string, its his problem
+
         // Computed table: cache for ite(f, g, h) results
         // Key format: "ite:f:g:h"
         std::unordered_map<std::string, BDD_ID> computedTable;
@@ -35,10 +70,12 @@ namespace ClassProject {
     public:
         Manager() {
             // create False node at ID 0
-            uniqueTable.push_back(Node{0, 0, 0});
-
-            // create True node at ID 1
-            uniqueTable.push_back(Node{1, 1, 1});
+            uniqueTable.insert({{0, Node{0, 0, 0}},
+                               {1, Node{1, 1, 1}}});
+            reverseUniqueTable.insert({Node{0, 0, 0}, 0});
+            reverseUniqueTable.insert({Node{1, 1, 1}, 1});
+            labelTable.insert({"False", 0});
+            labelTable.insert({"True", 1});
         }
 
         // Clear computed table between independent BDD constructions (optional)
