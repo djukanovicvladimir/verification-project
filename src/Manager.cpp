@@ -12,36 +12,12 @@ namespace ClassProject {
      * @param nodes A set of BDD_node structs to be inserted.
     */
     void Manager::insert(std::set<BDD_node> nodes){
-        // Find the largest ID
         
-        /**
-         * Probably unneeded 
-         *  */ 
-
-        // BDD_ID max_id = 0;
-        // for (const auto &bn : nodes) {
-        //     if (bn.id > max_id) {
-        //         max_id = bn.id;
-        //     }
-        // }
-
-        // // Resize table if needed
-        // if (uniqueTable.size() <= max_id) {
-        //     uniqueTable.resize(max_id + 1);
-        // }
-
         // Copy each node into its exact position
         for (const auto &bn : nodes) {
             uniqueTable.insert({bn.id, Node{bn.high, bn.low, bn.top}});
             reverseUniqueTable.insert({Node{bn.high, bn.low, bn.top}, bn.id});
             labelTable.insert({bn.label, bn.id});
-            // uniqueTable[bn.id].high   = bn.high;
-            // uniqueTable[bn.id].low    = bn.low;
-            // uniqueTable[bn.id].topVar = bn.top;
-
-            // if (!bn.label.empty()) {
-            //     labelMap[bn.label] = bn.id;
-            // }
         }
 }
 
@@ -51,18 +27,7 @@ namespace ClassProject {
      * @return The BDD_ID of the created or existing variable.
      */
     BDD_ID Manager::createVar(const std::string &label) {
-        /**
-         * Probably unneeded 
-         *  */ 
-
-        // // Check if variable already exists
-        // if (labelMap.find(label) != labelMap.end()) {
-        //     return labelMap[label];   
-        // }
-
         
-        // uniqueTable.push_back(Node{true_id, false_id, id});
-        // labelMap[label] = id;
         if (labelTable.find(label) == labelTable.end()) {
             BDD_ID id = uniqueTable.size();
             auto [it, result] = uniqueTable.insert({id, Node{true_id, false_id, id}});
@@ -283,19 +248,6 @@ namespace ClassProject {
      * @return The BDD_ID of the found or created node.
      */
     BDD_ID Manager::findOrCreateNode(BDD_ID topVar, BDD_ID low, BDD_ID high) {
-        // Go through nodes in the table, check if a node with these exact properties already exists
-        /**
-         * Biggest efficiecny change from changing container type?
-         * Current: O(n) search through vector
-         * Better: O(1) lookup with unordered_map using a hash of (topVar, low, high) as key
-         * Important change.
-         */
-        // for (BDD_ID id = 0; id < uniqueTable.size(); ++id) {
-        //     const Node& n = uniqueTable[id];
-        //     if (n.topVar == topVar && n.low == low && n.high == high) {
-        //         return id; 
-        //     }
-        // }
 
         if(reverseUniqueTable.find(Node{high, low, topVar}) != reverseUniqueTable.end()) {
             return reverseUniqueTable[Node{high, low, topVar}];
@@ -389,17 +341,14 @@ namespace ClassProject {
         BDD_ID topVarId = topVar(root);
         
         // Return the label for this variable ID if it exists
-        /**
-         * Might need to create reverseLabelTable for efficiency
-         * Current: O(n) search through labelTable
-         * Better: O(1) lookup with unordered_map from variable ID to label
-         */
+
         for (const auto& pair : labelTable) {
             if (pair.second == topVarId) {
                 return pair.first;  
             }
         }
         
+
         // If not found
         if (topVarId == 0) {
             return "False";

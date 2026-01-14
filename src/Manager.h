@@ -27,17 +27,9 @@ namespace ClassProject {
             }
 
         };
-/*
-        struct iteTuple {
-            BDD_ID a;
-            BDD_ID b; 
-            BDD_ID c;
-            
-            bool operator==(const iteTuple& o) const {
-                return a == o.a && b == o.b && c == o.c;
-            }
-        };
-*/
+        /**
+         * Hash function for Node needed for it to be used as a key in unordered_map
+         */
         struct NodeHash {
             std::size_t operator()(const Node& k) const noexcept {
                 std::size_t h1 = std::hash<size_t>{}(k.topVar);
@@ -63,16 +55,15 @@ namespace ClassProject {
             }
         };
         /**
+         * Three containers created for quick functionality of the unique Table.
          * 
-         * Intention: Change containers to something akin to 
-         * unordered_map<BDD_ID, Node>. BDD_ID ideally would be a hash
-         * from topVar, low, high. Any other way to ensure uniqueness?
-         * This implies a change anywhere the uniqueTable is accessed.
+         * The purpose of reverseuniQueTable is to allow quick lookup of existing nodes without BDD_ID,
+         * eg., searching for a node with given (high, low, top) and retrieving the ID if it exists.
          * 
-         * Proposal: BDD_ID = "topvar:low:high".toint()
+         * The purpose of labelTable is to allow ñookup of variables just by label, to see if they exist.
+         * Faster than looking for them in uniqueTable.
          */
 
-         // std::vector<Node> uniqueTable;
         std::unordered_map<BDD_ID, Node> uniqueTable;
         std::unordered_map<Node, BDD_ID, NodeHash> reverseUniqueTable;
         std::unordered_map<std::string, BDD_ID> labelTable;
@@ -83,7 +74,7 @@ namespace ClassProject {
     
     public:
         Manager() {
-            // create False node at ID 0
+            // create False node at ID 0 and True node at ID 1
             uniqueTable.insert({{0, Node{0, 0, 0}},
                                {1, Node{1, 1, 1}}});
             reverseUniqueTable.insert({Node{0, 0, 0}, 0});
