@@ -100,7 +100,7 @@ namespace ClassProject {
      * @param e The BDD_ID of the 'else' branch node.
      * @return The BDD_ID of the resulting node after applying ITE.
      */
-    BDD_ID Manager::ite(BDD_ID i, BDD_ID t, BDD_ID e) {
+    BDD_ID Manager::ite(BDD_ID i, BDD_ID t, BDD_ID e) {//Try to do terminal cases check first
         // Check computed table first (O(1) lookup)
         Node cacheKey{i, t, e};
         auto it = computedTable.find(cacheKey);
@@ -121,7 +121,7 @@ namespace ClassProject {
         } else {
             // Check whether the node is a constant, if so assign it a ID
             // If not, get its top variable
-            BDD_ID vi = isConstant(i) ? uniqueTable.size() : topVar(i);
+            BDD_ID vi = isConstant(i) ? uniqueTable.size() : topVar(i);//UNnecesary check
             BDD_ID vt = isConstant(t) ? uniqueTable.size() : topVar(t);
             BDD_ID ve = isConstant(e) ? uniqueTable.size() : topVar(e);
 
