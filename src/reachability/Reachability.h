@@ -29,7 +29,15 @@ namespace ClassProject {
              * Should it be this? Or should it be a vector like: {S1, nS2, S4, nS4} and such? where nS2 is not S2  
              * I will assume its the second one -DRMT
              */
-            std::vector<BDD_ID> initialState;
+            /**
+             * Can be replaced by characterstic function, as prod(not(xor(s0,AssignedValue(0,1))))
+             * Perhaps it is still better to not delete initialSTate just in case
+             */
+            std::vector<BDD_ID> initialState; //Vector of BDD_IDs representing the initial state -- Could be booleans
+            /**
+             * Can be replaced by transistion relation of reachable states, where reachability is computed by the combination of
+             * characterstic and transistion relation
+             */
             std::set<std::vector<BDD_ID>> reachableStates;//A set of vectors of BDD_IDs representing states -- Could be booleans
             
             void computeTransitionRelation();
@@ -49,9 +57,9 @@ namespace ClassProject {
     
             int stateDistance(const std::vector<bool> &stateVector);
     
-            void setTransitionFunctions(const std::vector<BDD_ID> &transitionFunctions);
+            void setTransitionFunctions(const std::vector<BDD_ID> &transitionFunctions);//Has to calculate trasistion relation and compute reachable states
     
-            void setInitState(const std::vector<bool> &stateVector);//Cannot be a set
+            void setInitState(const std::vector<bool> &stateVector);//Has to calculate characterstic function of initial state and call method to compute reachable states
     
         };
 }

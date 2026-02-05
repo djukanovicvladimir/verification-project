@@ -25,6 +25,7 @@ namespace ClassProject {
         setInitState(std::vector<bool>(stateSize, false)); // Default initial state: all false
 
         setTransitionFunctions(stateVars); // Default identity transition functions
+        //Should compute transition relation and reachable states
         computeReachableStates();
 
     }
@@ -39,7 +40,10 @@ namespace ClassProject {
     }
 
     bool Reachability::isReachable(const std::vector<bool> &stateVector){
-
+/**
+ * We're gonna change reachableStates to be the BDD_ID of the characteristic function of the reachable states
+ * so this function will just be evaluating the BDD_ID of characteristic function with the stateVector
+ */
         if(stateVector.size() != stateSize){
             throw std::invalid_argument("State vector size does not match number of state variables");
         }
