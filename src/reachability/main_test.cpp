@@ -176,24 +176,62 @@ TEST(Reachability, StateDistanceUnreachable) {
  * A more complex FSM with two inputs, two state bits (taken from class slides)
  */
 
- TEST(Reachability, MultipleInputStateFSM) {
-    Reachability fsm(2,2);
-    auto s = fsm.getStates();
-    auto x = fsm.getInputs();
 
-    auto or0 = fsm.or2(s[0], s[1]);// pr0 = s0+s1
-    auto d0 = fsm.and2(fsm.neg(x[0]), or0);//d0 = not(x0)(s0+s1)
+TEST(Reachability, SlideExample) {
+    // 2 state bits (s1,s2), 2 input bits (x1,x2)
+    Reachability fsm(2, 2);
 
-    auto or1 = fsm.or2(x[0], or0);// or1 = x0 + s0 + s1
-    auto d1 = fsm.and2(x[1], or1);//d1 = x1(x0 + s0 + s1)
+    auto s = fsm.getStates(); // s[0]=s1, s[1]=s2
+    auto x = fsm.getInputs(); // x[0]=x1, x[1]=x2
+
+    // λ(s1,s2) = s1 + s2 
+
+    // δ0 = ¬x1 · (s1 + s2)
+    auto or_s = fsm.or2(s[0], s[1]);
+    auto d0 = fsm.and2(fsm.neg(x[0]), or_s);
+
+    // δ1 = x2 · (x1 + s1 + s2)
+    auto or1 = fsm.or2(x[0], or_s);
+    auto d1 = fsm.and2(x[1], or1);
 
     fsm.setTransitionFunctions({d0, d1});
-    
-    // fsm.setInitState({false, false});
+    fsm.setInitState({false, false});
 
-    EXPECT_TRUE(fsm.isReachable({false, false}));
-    EXPECT_TRUE(fsm.isReachable({false, true}));
-    
+    // Reachable set at the fixed point
+    EXPECT_TRUE(fsm.isReachable({false, false})); // 00
+    EXPECT_TRUE(fsm.isReachable({false, true}));  // 01
+    EXPECT_TRUE(fsm.isReachable({true,  false})); // 10
+    EXPECT_TRUE(fsm.isReachable({true,  true}));  // 11
+}
+
+TEST(Reachability, ImmediateSuccessors) {
+    Reachability fsm(2, 2);
+
+    auto s = fsm.getStates(); // s[0], s[1]
+    auto x = fsm.getInputs(); // x[0], x[1]
+
+    // Slide transition functions:
+    // δ0 = ¬x1 · (s1 + s2)
+    // δ1 =  x2 · (x1 + s1 + s2)
+    auto or_s = fsm.or2(s[0], s[1]);
+    auto d0   = fsm.and2(fsm.neg(x[0]), or_s);
+
+    auto or1  = fsm.or2(x[0], or_s);
+    auto d1   = fsm.and2(x[1], or1);
+
+    fsm.setTransitionFunctions({d0, d1});
+    fsm.setInitState({false, false}); // init = 00
+
+    auto isImmediateSuccessor = [&](bool a, bool b) {
+        if (a == false && b == false) return true;               // init itself
+        return fsm.stateDistance({a, b}) == 1;                   // exactly one step away
+    };
+
+    EXPECT_TRUE(isImmediateSuccessor(false, false)); // 00 is in Image(S0) (choose x0x1 != 11)
+    EXPECT_TRUE(isImmediateSuccessor(false, true));  // 01 is in Image(S0) (choose x0=1,x1=1)
+
+    EXPECT_FALSE(isImmediateSuccessor(true, false)); // 10 is not in Image(S0)
+    EXPECT_FALSE(isImmediateSuccessor(true, true));  // 11 is not in Image(S0)
 }
 
 
