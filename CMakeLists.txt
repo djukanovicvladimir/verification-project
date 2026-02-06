@@ -77,3 +77,6 @@ target_link_options(VDSProject  PRIVATE --coverage)
 
 target_compile_options(VDSProject_test PRIVATE --coverage -O0 -g)
 target_link_options(VDSProject_test  PRIVATE --coverage)
+
+target_compile_options(VDSProject_reachability PRIVATE --coverage -O0 -g)
+target_link_options(VDSProject_reachability  PRIVATE --coverage)

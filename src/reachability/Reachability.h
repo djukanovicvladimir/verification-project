@@ -73,6 +73,8 @@ namespace ClassProject {
             // Fixed point computation for reachableBDD (symbolic FSM traversal)
             void computeReachableStates();
 
+            BDD_ID renameStateVars(BDD_ID f);
+
         public:
             Reachability() = delete;
             ~Reachability() = default;

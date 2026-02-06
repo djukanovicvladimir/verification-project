@@ -6,7 +6,9 @@ namespace ClassProject {
         // ∃var f = f|var=1 + f|var=0   
         return or2(coFactorTrue(f, var), coFactorFalse(f, var));
     }
-
+/**
+ * Characteristic function for initial state
+ */
     BDD_ID Reachability::bddForSingleState(const std::vector<bool> &stateVector) {
         if (stateVector.size() != stateSize) {
             throw std::invalid_argument("State vector size does not match number of state variables");
@@ -17,6 +19,7 @@ namespace ClassProject {
         BDD_ID cube = True();
         for (unsigned int i = 0; i < stateSize; ++i) {
             cube = and2(cube, stateVector[i] ? stateVars[i] : notStateVars[i]);
+            // cube = and2(cube, neg(xor2(stateVars[i], stateVector[i] ? True() : False()))); //same implementation
         }
         return cube;
     }
@@ -161,11 +164,7 @@ namespace ClassProject {
     }
 
     bool Reachability::isReachable(const std::vector<bool> &stateVector) {
-        /**
-         * Earlier you wrote:
-         * "this function will just be evaluating the BDD_ID of characteristic function with the stateVector"
-         * That's exactly right — we evaluate reachableBDD under the given assignment.
-         */
+        
         if (stateVector.size() != stateSize) {
             throw std::invalid_argument("State vector size does not match number of state variables");
         }

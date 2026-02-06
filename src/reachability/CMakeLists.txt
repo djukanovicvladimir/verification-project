@@ -6,5 +6,5 @@ add_executable(VDSProject_reachability main_test.cpp Reachability.cpp Reachabili
 target_link_libraries(VDSProject_reachability Manager)
 target_link_libraries(VDSProject_reachability gtest gtest_main pthread) 
 
-target_compile_options(VDSProject_reachability PRIVATE --coverage)
+target_compile_options(VDSProject_reachability PRIVATE --coverage -O0 -g)
 target_link_options(VDSProject_reachability PRIVATE --coverage)
